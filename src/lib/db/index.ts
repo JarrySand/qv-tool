@@ -18,8 +18,25 @@ const pool =
     connectionString: process.env.DATABASE_URL,
     max: 10,
     idleTimeoutMillis: 10000,
-    connectionTimeoutMillis: 5000,
+    // Neon (無料プラン) は約5分アイドルでコンピュートを scale-to-zero する。
+    // 久しぶりの最初のリクエストはコンピュート起動 (コールドスタート) を待つ
+    // 必要があり、5秒だと "Connection terminated due to connection timeout"
+    // になる。起動待ちに余裕を持たせる (Vercel の maxDuration は 30s)。
+    connectionTimeoutMillis: 15000,
+    // アイドルソケットが中間で切られて "Connection terminated unexpectedly"
+    // になるのを軽減する。
+    keepAlive: true,
   });
+
+// scale-to-zero でサスペンドされたコンピュートのアイドル接続が切られると、
+// pg はプール上のアイドルクライアントに 'error' を emit する。リスナーが
+// 無いとプロセスがクラッシュし得るので握りつぶす (pg は該当クライアントを
+// プールから自動で破棄し、次回は新しい接続が張られる)。
+if (!globalForPrisma.pool) {
+  pool.on("error", (err) => {
+    console.error("[pg pool] idle client error:", err.message);
+  });
+}
 
 // Prismaアダプターを作成
 const adapter = new PrismaPg(pool);
