@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Loader2 } from "lucide-react";
+import { getSafeCallbackPath } from "@/lib/utils/safe-redirect";
 
 /**
  * LIFF エンドポイントページ
@@ -28,9 +29,11 @@ function LiffPageInner() {
 
       // 認証完了後のリダイレクト先を組み立てる
       // eventId がなければトップへ
-      const callbackUrl = eventId
-        ? `/events/${eventId}${accessToken ? `?token=${accessToken}` : ""}`
-        : "/";
+      const callbackUrl = getSafeCallbackPath(
+        eventId
+          ? `/events/${encodeURIComponent(eventId)}${accessToken ? `?token=${encodeURIComponent(accessToken)}` : ""}`
+          : "/"
+      );
 
       const liffId = process.env.NEXT_PUBLIC_LIFF_ID;
 

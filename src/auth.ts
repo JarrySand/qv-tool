@@ -7,6 +7,7 @@ import type { JWT } from "next-auth/jwt";
 import { prisma } from "@/lib/db";
 import LineProvider from "@/lib/auth/line-provider";
 import { liffCredentials } from "@/lib/auth/liff-credentials";
+import { getSafeCallbackPath } from "@/lib/utils/safe-redirect";
 
 /**
  * Discord OAuthトークンをリフレッシュする
@@ -147,6 +148,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     error: "/auth/error",
   },
   callbacks: {
+    // ログイン・ログアウト後の戻り先は、全プロバイダー共通でサイト内に限る
+    redirect({ url, baseUrl }) {
+      const { origin } = new URL(baseUrl);
+      return new URL(getSafeCallbackPath(url, origin), origin).toString();
+    },
     // JWTコールバック: トークンにユーザー情報を追加
     async jwt({ token, user, account }) {
       if (user) {

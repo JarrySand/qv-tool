@@ -2,6 +2,7 @@
 
 import { signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
+import { getSafeCallbackPath } from "@/lib/utils/safe-redirect";
 
 interface SignOutButtonProps {
   callbackUrl?: string;
@@ -18,7 +19,9 @@ export function SignOutButton({
   children,
 }: SignOutButtonProps) {
   const handleSignOut = () => {
-    signOut({ callbackUrl: callbackUrl || "/auth/signin" });
+    signOut({
+      callbackUrl: getSafeCallbackPath(callbackUrl ?? "/auth/signin"),
+    });
   };
 
   return (
