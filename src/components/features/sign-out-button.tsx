@@ -6,12 +6,7 @@ import { Button } from "@/components/ui/button";
 interface SignOutButtonProps {
   callbackUrl?: string;
   variant?:
-    | "default"
-    | "destructive"
-    | "outline"
-    | "secondary"
-    | "ghost"
-    | "link";
+    "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
   className?: string;
   children?: React.ReactNode;
 }
