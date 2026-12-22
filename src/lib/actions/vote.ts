@@ -40,8 +40,7 @@ function safeUpdateTag(tag: string) {
  * 投票送信の結果型
  */
 export type SubmitVoteResult =
-  | { success: true; voteId: string }
-  | { success: false; error: string };
+  { success: true; voteId: string } | { success: false; error: string };
 
 /**
  * 投票送信の入力データ型

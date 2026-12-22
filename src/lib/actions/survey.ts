@@ -6,8 +6,7 @@ import { submitSurveySchema } from "@/lib/validations";
 import { checkSurveyRateLimit } from "@/lib/rate-limit";
 
 export type SubmitSurveyResult =
-  | { success: true }
-  | { success: false; error: string };
+  { success: true } | { success: false; error: string };
 
 interface SubmitSurveyInput {
   eventId: string;

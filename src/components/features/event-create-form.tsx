@@ -58,10 +58,7 @@ export function EventCreateForm() {
       10
     );
     const votingModeValue = formData.get("votingMode") as
-      | "individual"
-      | "google"
-      | "line"
-      | "discord";
+      "individual" | "google" | "line" | "discord";
     const discordGuildId = formData.get("discordGuildId") as string;
     const discordGuildName = formData.get("discordGuildName") as string;
 

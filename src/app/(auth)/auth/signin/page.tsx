@@ -1,7 +1,9 @@
 import { auth, signIn } from "@/auth";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCachedEventWithSubjects } from "@/lib/cache/event-cache";
+import { getSafeCallbackPath } from "@/lib/utils/safe-redirect";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -20,23 +22,36 @@ export const metadata = {
 
 type PageProps = {
   searchParams: Promise<{
-    callbackUrl?: string;
+    callbackUrl?: string | string[];
     error?: string;
     provider?: string;
   }>;
 };
+
+/** リクエストを受けた自サイトの origin (分からなければ undefined) */
+async function getRequestOrigin(): Promise<string | undefined> {
+  const headersList = await headers();
+  const first = (name: string) =>
+    headersList.get(name)?.split(",")[0].trim() || undefined;
+  const host = first("x-forwarded-host") ?? first("host");
+  return host && `${first("x-forwarded-proto") ?? "http"}://${host}`;
+}
 
 export default async function SignInPage({ searchParams }: PageProps) {
   const session = await auth();
   const params = await searchParams;
   const t = await getTranslations();
 
+  const callbackUrl = getSafeCallbackPath(
+    params.callbackUrl,
+    await getRequestOrigin()
+  );
+
   // 既にログイン済みの場合はリダイレクト
   if (session?.user) {
-    redirect(params.callbackUrl || "/");
+    redirect(callbackUrl);
   }
 
-  const callbackUrl = params.callbackUrl || "/";
   const error = params.error;
   // 特定のプロバイダーのみ表示が必要な場合（例：投票ページからのリダイレクト時）
   // AuthJS はエラー時のリダイレクトで provider パラメータを引き継がないため、

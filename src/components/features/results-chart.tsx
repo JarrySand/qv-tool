@@ -109,13 +109,14 @@ export function ResultsChart({ results }: ResultsChartProps) {
             width={yAxisWidth}
             interval={0}
             tick={(props) => {
-              const { x, y, payload } = props;
-              const labelWidth = yAxisWidth - 12;
+              const { payload } = props;
+              // recharts 3.11 types tick y as string | number
+              const y = Number(props.y);
               return (
                 <foreignObject
-                  x={x - yAxisWidth + 4}
+                  x={4}
                   y={y - 10}
-                  width={labelWidth}
+                  width={yAxisWidth - 12}
                   height={20}
                 >
                   <div
